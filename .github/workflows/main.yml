@@ -12,10 +12,10 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    # خطوة فك الضغط التلقائي عن ملف الـ ZIP داخل السيرفر
+    # خطوة فك ضغط ذكية وقوية تتعامل مع أي اسم ملف ZIP
     - name: Unzip project files
       run: |
-        unzip *.zip
+        find . -name "*.zip" -exec unzip -o {} \;
         ls -la
 
     - name: set up JDK 17
@@ -26,14 +26,19 @@ jobs:
         cache: gradle
 
     - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
+      run: |
+        find . -name "gradlew" -exec chmod +x {} \;
 
     - name: Build with Gradle
-      run: ./gradlew assembleDebug
+      run: |
+        GRADLEW_PATH=$(find . -name "gradlew" | head -n 1)
+        DIR_PATH=$(dirname "$GRADLEW_PATH")
+        cd "$DIR_PATH"
+        ./gradlew assembleDebug
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
-        path: app/build/outputs/apk/debug/app-debug.apk
+        path: "**/build/outputs/apk/debug/*.apk"
         
